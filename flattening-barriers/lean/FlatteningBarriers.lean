@@ -3,6 +3,9 @@ import FlatteningBarriers.Theorem14
 import FlatteningBarriers.BorderSubAndProp12
 import FlatteningBarriers.Theorem15
 import FlatteningBarriers.Theorem11
+import FlatteningBarriers.LovitzLemmas
+import FlatteningBarriers.SpechtAndIsotypic
+import FlatteningBarriers.MainTheorems
 
 /-!
 # Flattening Barriers (Lean 4 Formalization)
