@@ -1,0 +1,10 @@
+.lake/
+*.log
+*.aux
+*.out
+*.toc
+__pycache__/
+*.pyc
+*.pyo
+.env
+verification_receipt.json

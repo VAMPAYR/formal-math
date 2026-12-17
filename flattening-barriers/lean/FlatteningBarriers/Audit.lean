@@ -1,0 +1,25 @@
+import FlatteningBarriers
+
+#print axioms FlatteningBarriers.Q0_master_identity
+#print axioms FlatteningBarriers.lp_dual_lambda_bound
+#print axioms FlatteningBarriers.lp_primal_witness
+#print axioms FlatteningBarriers.sylvester_semigroup_odd
+#print axioms FlatteningBarriers.cor13_single_factor
+#print axioms FlatteningBarriers.cor13_three_factor_ceil
+#print axioms FlatteningBarriers.prop12_final_ineq
+#print axioms FlatteningBarriers.lemma_border_substitution
+#print axioms FlatteningBarriers.koszul_borderRank_bound
+#print axioms FlatteningBarriers.koszul_sharedADirectSum_rank
+#print axioms FlatteningBarriers.prop12_explicit_rectangular
+#print axioms FlatteningBarriers.KKData.ambient_rank_bound
+#print axioms FlatteningBarriers.KKData.lemma_mincut
+#print axioms FlatteningBarriers.KKData.theorem14_ratio
+#print axioms FlatteningBarriers.KKData.theorem14_border_rank
+#print axioms FlatteningBarriers.equivariant_tensor_factor
+#print axioms FlatteningBarriers.theorem15_specht_cancellation
+#print axioms FlatteningBarriers.theorem15_from_schur
+#print axioms FlatteningBarriers.lemma_balancing
+#print axioms FlatteningBarriers.spherical_design_moments
+#print axioms FlatteningBarriers.theorem11_upper_bound
+#print axioms FlatteningBarriers.theorem11_flat_tight
+#print axioms FlatteningBarriers.theorem11_odd_sharp

@@ -1,0 +1,162 @@
+name: Verify Math Projects
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      projects:
+        description: 'Space-separated project directories to verify, or "all"'
+        default: all
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  detect:
+    name: Detect changed projects
+    runs-on: ubuntu-latest
+    outputs:
+      projects: ${{ steps.select.outputs.projects }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Select project directories
+        id: select
+        shell: bash
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_HEAD: ${{ github.sha }}
+          DISPATCH_PROJECTS: ${{ inputs.projects }}
+        run: |
+          projects=()
+          for dir in */; do
+            dir="${dir%/}"
+            case "$dir" in
+              .github) continue ;;
+            esac
+            if [ -f "$dir/lakefile.toml" ] || [ -f "$dir/lakefile.lean" ] || \
+               [ -f "$dir/lean/lakefile.toml" ] || [ -f "$dir/lean/lakefile.lean" ] || \
+               compgen -G "$dir/*.py" >/dev/null || compgen -G "$dir/scripts/*.py" >/dev/null; then
+              projects+=("$dir")
+            fi
+          done
+
+          selected=()
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ "$DISPATCH_PROJECTS" = "all" ] || [ -z "$DISPATCH_PROJECTS" ]; then
+              selected=("${projects[@]}")
+            else
+              for req in $DISPATCH_PROJECTS; do
+                if [ -d "$req" ]; then
+                  selected+=("$req")
+                fi
+              done
+            fi
+          else
+            range=""
+            zero=0000000000000000000000000000000000000000
+            if [ "$GITHUB_EVENT_NAME" = "pull_request" ] && [ -n "$PR_BASE" ] && [ -n "$PR_HEAD" ]; then
+              range="$PR_BASE...$PR_HEAD"
+            elif [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "$zero" ]; then
+              range="$PUSH_BEFORE..$PUSH_HEAD"
+            fi
+            if [ -z "$range" ]; then
+              selected=("${projects[@]}")
+            else
+              changed=$(git diff --name-only "$range" || true)
+              for p in "${projects[@]}"; do
+                if echo "$changed" | grep -q -E "^${p}/"; then
+                  selected+=("$p")
+                fi
+              done
+            fi
+          fi
+
+          if [ "${#selected[@]}" -eq 0 ]; then
+            echo "projects=[]" >> "$GITHUB_OUTPUT"
+          else
+            json=$(printf '%s\n' "${selected[@]}" | jq -R . | jq -s -c .)
+            echo "projects=$json" >> "$GITHUB_OUTPUT"
+          fi
+
+  verify:
+    name: Verify ${{ matrix.project }}
+    needs: detect
+    if: needs.detect.outputs.projects != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJson(needs.detect.outputs.projects) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Locate Lean and Python targets
+        id: targets
+        shell: bash
+        run: |
+          lean_dir=""
+          if [ -f "${{ matrix.project }}/lean/lakefile.toml" ] || [ -f "${{ matrix.project }}/lean/lakefile.lean" ]; then
+            lean_dir="${{ matrix.project }}/lean"
+          elif [ -f "${{ matrix.project }}/lakefile.toml" ] || [ -f "${{ matrix.project }}/lakefile.lean" ]; then
+            lean_dir="${{ matrix.project }}"
+          fi
+          echo "lean_dir=$lean_dir" >> "$GITHUB_OUTPUT"
+
+          py_scripts=$(find "${{ matrix.project }}" -maxdepth 2 -name "verify_*.py" | sort | tr '\n' ' ')
+          echo "py_scripts=$py_scripts" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python and run verification scripts
+        if: steps.targets.outputs.py_scripts != ''
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run Python verification
+        if: steps.targets.outputs.py_scripts != ''
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip numpy sympy
+          for script in ${{ steps.targets.outputs.py_scripts }}; do
+            echo "Running $script"
+            dir=$(dirname "$script")
+            base=$(basename "$script")
+            (cd "$dir" && python -B "$base")
+          done
+
+      - name: Install elan
+        if: steps.targets.outputs.lean_dir != ''
+        shell: bash
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build Lean project and verify axioms
+        if: steps.targets.outputs.lean_dir != ''
+        shell: bash
+        working-directory: ${{ steps.targets.outputs.lean_dir }}
+        run: |
+          lean --version
+          if grep -q '"name": *"mathlib"' lake-manifest.json 2>/dev/null; then
+            lake exe cache get
+          fi
+          lake build 2>&1 | tee "$RUNNER_TEMP/lake-build.log"
+          if grep -E "declaration uses ['\`]sorry['\`]" "$RUNNER_TEMP/lake-build.log"; then
+            echo "::error::Found sorry in Lean build"
+            exit 1
+          fi
+          audit_file=$(find . -maxdepth 3 -name "Audit.lean" | head -n 1 || true)
+          if [ -n "$audit_file" ]; then
+            echo "Running axiom audit on $audit_file"
+            lake env lean "$audit_file"
+          fi
