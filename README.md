@@ -8,7 +8,7 @@ Each top-level paper directory is self-contained with its own manuscript PDF, ve
 
 | Project | Summary | Verification / Toolchain |
 |---|---|---|
-| [`flattening-barriers/`](flattening-barriers/) | Four finite-$n$ barriers for linear, Kronecker--Koszul, and Kronecker--Young flattenings of complex $3$-tensors, plus explicit rectangular constructions exceeding $\Pi(q,n,n)$ for $q = \omega(n^{3/4})$ ([PDF](flattening-barriers/flattening_barriers.pdf)). | `leanprover/lean4:v4.28.0` / Mathlib `v4.28.0` ([`lean/`](flattening-barriers/lean/)) and Python ([`verify_flattening_barriers.py`](flattening-barriers/verify_flattening_barriers.py)) |
+| [`flattening-barriers/`](flattening-barriers/) | Four finite-$n$ barriers for linear, Kronecker--Koszul, and Kronecker--Young flattenings of complex $3$-tensors, plus explicit rectangular constructions exceeding $\Pi(q,n,n)$ for $q = \omega(n^{3/4})$ ([PDF](flattening-barriers/flattening_barriers.pdf), [companion note](flattening-barriers/failed_attempts_companion.pdf)). | `leanprover/lean4:v4.28.0` / Mathlib `v4.28.0` ([`lean/`](flattening-barriers/lean/)) and Python ([`verify_flattening_barriers.py`](flattening-barriers/verify_flattening_barriers.py)) |
 
 ## Repository Structure
 
