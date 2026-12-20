@@ -8,7 +8,7 @@ Each top-level paper directory is self-contained with its own manuscript PDF, ve
 
 | Project | Summary | Verification / Toolchain |
 |---|---|---|
-| [`flattening-barriers/`](flattening-barriers/) | Four finite-$n$ barriers for linear, Kronecker--Koszul, and Kronecker--Young flattenings of complex $3$-tensors, plus explicit rectangular constructions exceeding $\Pi(q,n,n)$ for $q = \omega(n^{3/4})$ ([PDF](flattening-barriers/flattening_barriers.pdf), [companion note](flattening-barriers/failed_attempts_companion.pdf)). | `leanprover/lean4:v4.28.0` / Mathlib `v4.28.0` ([`lean/`](flattening-barriers/lean/)) and Python ([`verify_flattening_barriers.py`](flattening-barriers/verify_flattening_barriers.py)) |
+| [`flattening-barriers/`](flattening-barriers/) | Four finite-$n$ barriers for linear, Kronecker--Koszul, and Kronecker--Young flattenings of complex $3$-tensors, explicit rectangular constructions exceeding $\Pi(q,n,n)$ for $q = \omega(n^{3/4})$, and version 2 higher-jet duality and exact modular closure for $q \in \{9, 11\}$ ([PDF](flattening-barriers/flattening_barriers.pdf), [companion note](flattening-barriers/failed_attempts_companion.pdf)). | `leanprover/lean4:v4.28.0` / Mathlib `v4.28.0`, 73 audited declarations ([`lean/`](flattening-barriers/lean/)), Python ([`verify_flattening_barriers.py`](flattening-barriers/verify_flattening_barriers.py)), and Rust + Python ([`verification/`](flattening-barriers/verification/)) |
 
 ## Repository Structure
 

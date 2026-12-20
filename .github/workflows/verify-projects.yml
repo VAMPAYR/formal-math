@@ -131,6 +131,16 @@ jobs:
             echo "Running $script"
             dir=$(dirname "$script")
             base=$(basename "$script")
+            for rs in "$dir"/*.rs; do
+              if [ -f "$rs" ]; then
+                if ! command -v rustc >/dev/null 2>&1; then
+                  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+                  export PATH="$HOME/.cargo/bin:$PATH"
+                fi
+                echo "Compiling $rs"
+                rustc -O "$rs" -o "${rs%.rs}"
+              fi
+            done
             (cd "$dir" && python -B "$base")
           done
 

@@ -6,6 +6,7 @@ import FlatteningBarriers.Theorem11
 import FlatteningBarriers.LovitzLemmas
 import FlatteningBarriers.SpechtAndIsotypic
 import FlatteningBarriers.MainTheorems
+import FlatteningBarriers.HigherJetDuality
 
 /-!
 # Flattening Barriers (Lean 4 Formalization)

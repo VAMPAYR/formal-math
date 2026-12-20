@@ -8,3 +8,5 @@ __pycache__/
 *.pyo
 .env
 verification_receipt.json
+exact_koszul_rank
+exact_koszul_rank.exe
