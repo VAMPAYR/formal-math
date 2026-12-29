@@ -7,6 +7,9 @@ import FlatteningBarriers.LovitzLemmas
 import FlatteningBarriers.SpechtAndIsotypic
 import FlatteningBarriers.MainTheorems
 import FlatteningBarriers.HigherJetDuality
+import FlatteningBarriers.TropicalCatalan
+import FlatteningBarriers.ExteriorCatalan
+import FlatteningBarriers.CatalanStructure
 
 /-!
 # Flattening Barriers (Lean 4 Formalization)
