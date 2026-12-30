@@ -1,0 +1,17 @@
+name = "barrier_notes"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["BarrierNotes"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.28.0"
+
+[[lean_lib]]
+name = "BarrierNotes"
