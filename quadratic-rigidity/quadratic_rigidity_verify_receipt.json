@@ -1,0 +1,191 @@
+{
+  "checks": {
+    "cubic_rigidity_and_ai3": {
+      "det3_f2": {
+        "bilinear_8and_verified": true,
+        "exact_ai": 3
+      },
+      "s6_circulant": {
+        "cd3": 2,
+        "depth2_and_depth3_4and_verified": true,
+        "exact_mc": 4,
+        "formal_int_divergence_verified": true
+      },
+      "symplectic_weights_h0_to_h4": {
+        "0": 1,
+        "1": 6,
+        "2": 28,
+        "3": 120,
+        "4": 496
+      },
+      "tr6_x13": {
+        "boolean_mc_exact": 4,
+        "cd3": 2,
+        "depth2_4and_QxQ_witness_verified": true,
+        "deriv_rank_profile": [
+          [
+            2,
+            7
+          ],
+          [
+            4,
+            56
+          ]
+        ],
+        "exact_ai": 3,
+        "formal_deg3_5and_witness_verified": true,
+        "formal_deg3_mc_exact": 5,
+        "formal_t4_witness_nonzero": true,
+        "rank2_cubic_min_rk_le2_dirs_without_rk0": 14
+      },
+      "tr7_x7": {
+        "cd3_ge": 3,
+        "codim2_deg_drops": 0,
+        "mc_ge": 5
+      }
+    },
+    "dickson_n7": {
+      "all_classes_rigid_rank_le_2": true,
+      "classes_verified": 11,
+      "n": 7
+    },
+    "dickson_n8": {
+      "all_classes_rigid_rank_le_2": true,
+      "classes_verified": 13,
+      "n": 8
+    },
+    "extended_rigidity_gf2k": {
+      "gf16": {
+        "aut_order": 1800,
+        "codim2_6and_barrier_verified": true,
+        "karatsuba_9and_verified": true,
+        "orbit_sizes": [
+          30,
+          225
+        ],
+        "orbits": [
+          {
+            "l2_killed_ext5": 7,
+            "l2_zero_l3_flats": 120,
+            "rep_mask": 1,
+            "size": 30
+          },
+          {
+            "l2_killed_ext5": 7,
+            "l2_zero_l3_flats": 120,
+            "rep_mask": 17,
+            "size": 225
+          }
+        ],
+        "pure_rigidity_lb": 8
+      },
+      "gf8": {
+        "aut_order": 294,
+        "karatsuba_6and_verified": true,
+        "orbit_sizes": [
+          14,
+          49
+        ],
+        "orbits": [
+          {
+            "candidate_2flats": 155,
+            "rep_mask": 1,
+            "size": 14,
+            "surviving_2flats": 0
+          },
+          {
+            "candidate_2flats": 155,
+            "rep_mask": 9,
+            "size": 49,
+            "surviving_2flats": 0
+          }
+        ],
+        "proven_exact_mc": 6
+      }
+    },
+    "extended_rigidity_mm2x3": {
+      "aut_order": 6048,
+      "hopcroft_kerr_11and_bilinear_verified": true,
+      "orbit0_exact_mc": 9,
+      "orbit2_7and_2flat_barrier_verified": true,
+      "orbit_count": 9,
+      "orbit_sizes": [
+        9,
+        6,
+        21,
+        126,
+        63,
+        126,
+        42,
+        378,
+        252
+      ],
+      "pure_rigidity_lb": 9,
+      "rosowski_10and_commutative_verified": true
+    },
+    "f31_and_direct_sum": {
+      "f31": {
+        "aut_order": 1296,
+        "direct_d2_elim_to_s8_verified": true,
+        "generators_verified_all_4096": 8,
+        "orbit0_d2_elim_to_s8_verified": true,
+        "orbit_count": 19,
+        "orbit_sizes": [
+          27,
+          18,
+          162,
+          81,
+          324,
+          108,
+          216,
+          324,
+          324,
+          648,
+          162,
+          162,
+          324,
+          27,
+          648,
+          324,
+          108,
+          72,
+          36
+        ],
+        "per_orbit_elim_certs_to_s8_verified": 38,
+        "pure_algebraic_lb": 7,
+        "reduction_formula": "MC_arb(f_{3,1}) >= 2 + MC_arb(S_8)",
+        "strassen_winograd_11and_verified": true
+      },
+      "s5_direct_sum": {
+        "aut_order": 10368,
+        "hyperplanes_certified_mc_ge_5": 1023,
+        "orbit_count": 20,
+        "proven_exact_mc": 6
+      },
+      "s5_exact_mc": 3,
+      "s8_6and_witness_verified": true,
+      "s8_pure_algebraic_lb": 5
+    },
+    "lean_quadratic_crosschecks": {
+      "gf4_exact_mc": 3,
+      "minors_2x3_exact_mc": 5,
+      "minors_2x3_l3_pfaffian_certs": 63,
+      "mm2x2_aut_order": 432,
+      "mm2x2_exact_mc": 7,
+      "mm2x2_l2_pfaffian_certs": 626,
+      "mm2x2_orbit_sizes": [
+        18,
+        12,
+        54,
+        27,
+        108,
+        36
+      ],
+      "mul3_exact_mc": 6
+    }
+  },
+  "overall_ok": true,
+  "schema_version": "1.0.0",
+  "solver_free": true,
+  "verifier": "verify_quadratic_rigidity.py"
+}

@@ -1,0 +1,24 @@
+{
+  "W8_zero": {
+    "max_terms": 10,
+    "rows_generated": 53175,
+    "lp_value": 8.6852431,
+    "exact_lp_dual": "30546/3517",
+    "exact_lp_bound": 9,
+    "milp_rows": 474,
+    "milp_columns": 1014,
+    "solver_status": 2,
+    "infeasible": true
+  },
+  "W8_neg": {
+    "max_terms": 9,
+    "rows_generated": 9907,
+    "lp_value": 8.25555556,
+    "exact_lp_dual": "743/90",
+    "exact_lp_bound": 9,
+    "milp_rows": 503,
+    "milp_columns": 1051,
+    "solver_status": 2,
+    "infeasible": true
+  }
+}

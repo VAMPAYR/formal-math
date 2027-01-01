@@ -1,0 +1,6 @@
+name = "quadratic_rigidity"
+version = "1.0.0"
+defaultTargets = ["QuadraticRigidity"]
+
+[[lean_lib]]
+name = "QuadraticRigidity"

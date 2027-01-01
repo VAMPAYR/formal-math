@@ -1,0 +1,711 @@
+﻿QuadraticRigidity.BoolCircuit.evalGates_eq {n m k : Nat} (C : QuadraticRigidity.BoolCircuit.BoolCircuit n m k)
+  (x : QuadraticRigidity.Prelims.BitString n) (j : Fin k) :
+  QuadraticRigidity.BoolCircuit.evalGates C x j =
+    (QuadraticRigidity.BoolCircuit.evalGateLhs C x j && QuadraticRigidity.BoolCircuit.evalGateRhs C x j)
+QuadraticRigidity.BoolCircuit.mc_zero_iff_all_affine {n m : Nat}
+  (F : Fin m → QuadraticRigidity.Prelims.BitString n → Bool) :
+  QuadraticRigidity.BoolCircuit.HasMC F 0 ↔ ∀ (r : Fin m), QuadraticRigidity.BoolCircuit.IsAffine (F r)
+QuadraticRigidity.BoolCircuit.mc_monotone {n m k k' : Nat} {F : Fin m → QuadraticRigidity.Prelims.BitString n → Bool}
+  (hMC : QuadraticRigidity.BoolCircuit.HasMC F k) (hle : k ≤ k') : QuadraticRigidity.BoolCircuit.HasMC F k'
+QuadraticRigidity.BoolCircuit.mc_affine_shift {n m k : Nat} {F A : Fin m → QuadraticRigidity.Prelims.BitString n → Bool}
+  (hA : ∀ (r : Fin m), QuadraticRigidity.BoolCircuit.IsAffine (A r)) (hMC : QuadraticRigidity.BoolCircuit.HasMC F k) :
+  QuadraticRigidity.BoolCircuit.HasMC (fun r x => F r x ^^ A r x) k
+QuadraticRigidity.BoolCircuit.mc_output_linear_map {n m m' k : Nat} (M : QuadraticRigidity.Prelims.F2Matrix m' m)
+  {F : Fin m → QuadraticRigidity.Prelims.BitString n → Bool} (hMC : QuadraticRigidity.BoolCircuit.HasMC F k) :
+  QuadraticRigidity.BoolCircuit.HasMC (fun r' x => QuadraticRigidity.Prelims.xorSum m fun r => M r' r && F r x) k
+QuadraticRigidity.BoolCircuit.mc_input_affine_pullback {n' n m k : Nat}
+  (T : QuadraticRigidity.BoolCircuit.AffineMap n' n) {F : Fin m → QuadraticRigidity.Prelims.BitString n → Bool}
+  (hMC : QuadraticRigidity.BoolCircuit.HasMC F k) :
+  QuadraticRigidity.BoolCircuit.HasMC (fun r y => F r (QuadraticRigidity.BoolCircuit.evalAffine T y)) k
+QuadraticRigidity.BoolCircuit.mc_first_gate_hyperplane_elim {n m k : Nat}
+  {F : Fin m → QuadraticRigidity.Prelims.BitString n → Bool} (hMC : QuadraticRigidity.BoolCircuit.HasMC F (k + 1)) :
+  QuadraticRigidity.BoolCircuit.HasMC F k ∨
+    ∃ u v,
+      (u ≠ fun x => false) ∧
+        (v ≠ fun x => false) ∧
+          u ≠ v ∧
+            ∀ (n' : Nat) (T : QuadraticRigidity.BoolCircuit.AffineMap n' n) (b : Bool),
+              ((∀ (y : QuadraticRigidity.Prelims.BitString n'),
+                    (QuadraticRigidity.Prelims.xorSum n fun i =>
+                        u i && QuadraticRigidity.BoolCircuit.evalAffine T y i) =
+                      b) ∨
+                  (∀ (y : QuadraticRigidity.Prelims.BitString n'),
+                      (QuadraticRigidity.Prelims.xorSum n fun i =>
+                          v i && QuadraticRigidity.BoolCircuit.evalAffine T y i) =
+                        b) ∨
+                    ∀ (y : QuadraticRigidity.Prelims.BitString n'),
+                      (QuadraticRigidity.Prelims.xorSum n fun i =>
+                          (u i ^^ v i) && QuadraticRigidity.BoolCircuit.evalAffine T y i) =
+                        b) →
+                QuadraticRigidity.BoolCircuit.HasMC (fun r y => F r (QuadraticRigidity.BoolCircuit.evalAffine T y)) k
+QuadraticRigidity.BoolCircuit.mc_nonlinear_var_elim {n m k : Nat}
+  {F : Fin m → QuadraticRigidity.Prelims.BitString n → Bool} (v : Fin n)
+  (hMC : QuadraticRigidity.BoolCircuit.HasMC F (k + 1))
+  (hnonlin :
+    ∃ r x y,
+      (F r (QuadraticRigidity.BoolCircuit.setCoord x v true) ^^
+          F r (QuadraticRigidity.BoolCircuit.setCoord x v false)) ≠
+        (F r (QuadraticRigidity.BoolCircuit.setCoord y v true) ^^
+          F r (QuadraticRigidity.BoolCircuit.setCoord y v false))) :
+  ∃ ψ,
+    (∀ (x : QuadraticRigidity.Prelims.BitString n) (b : Bool), ψ (QuadraticRigidity.BoolCircuit.setCoord x v b) = ψ x) ∧
+      QuadraticRigidity.BoolCircuit.HasMC (fun r x => F r (QuadraticRigidity.BoolCircuit.setCoord x v (ψ x))) k
+QuadraticRigidity.DicksonAndQuad.quadPoly_unique {n : Nat} (Q1 Q2 : QuadraticRigidity.DicksonAndQuad.QuadPoly n)
+  (h :
+    ∀ (x : QuadraticRigidity.Prelims.BitString n),
+      QuadraticRigidity.DicksonAndQuad.evalQuad Q1 x = QuadraticRigidity.DicksonAndQuad.evalQuad Q2 x) :
+  Q1.const = Q2.const ∧ (∀ (i : Fin n), Q1.lin i = Q2.lin i) ∧ ∀ (i j : Fin n), ↑i < ↑j → Q1.quad i j = Q2.quad i j
+QuadraticRigidity.DicksonAndQuad.evalQuad_partialDeriv {n : Nat} (Q : QuadraticRigidity.DicksonAndQuad.QuadPoly n)
+  (v : Fin n) (x : QuadraticRigidity.Prelims.BitString n) :
+  QuadraticRigidity.DicksonAndQuad.deriv1 (QuadraticRigidity.DicksonAndQuad.evalQuad Q) v x =
+    (Q.lin v ^^ QuadraticRigidity.Prelims.xorSum n fun k => QuadraticRigidity.DicksonAndQuad.altMat Q v k && x k)
+QuadraticRigidity.DicksonAndQuad.evalQuad_secondDeriv {n : Nat} (Q : QuadraticRigidity.DicksonAndQuad.QuadPoly n)
+  (u v : Fin n) (x : QuadraticRigidity.Prelims.BitString n) :
+  QuadraticRigidity.DicksonAndQuad.deriv1
+      (QuadraticRigidity.DicksonAndQuad.deriv1 (QuadraticRigidity.DicksonAndQuad.evalQuad Q) v) u x =
+    QuadraticRigidity.DicksonAndQuad.altMat Q v u
+QuadraticRigidity.DicksonAndQuad.quad_third_deriv_zero {n : Nat} {f : QuadraticRigidity.Prelims.BitString n → Bool}
+  (hf : QuadraticRigidity.DicksonAndQuad.IsQuad f) (w u v : Fin n) (x : QuadraticRigidity.Prelims.BitString n) :
+  QuadraticRigidity.DicksonAndQuad.deriv1
+      (QuadraticRigidity.DicksonAndQuad.deriv1 (QuadraticRigidity.DicksonAndQuad.deriv1 f v) u) w x =
+    false
+QuadraticRigidity.DicksonAndQuad.isRankLe2Quad_altMat_rank_le_2 {n : Nat}
+  (Q : QuadraticRigidity.DicksonAndQuad.QuadPoly n)
+  (hr2 : QuadraticRigidity.DicksonAndQuad.IsRankLe2Quad (QuadraticRigidity.DicksonAndQuad.evalQuad Q)) :
+  QuadraticRigidity.Prelims.HasF2Factor (QuadraticRigidity.DicksonAndQuad.altMat Q) 2
+QuadraticRigidity.DicksonAndQuad.dickson_normal_form_universal (n : Nat)
+  (Q : QuadraticRigidity.DicksonAndQuad.QuadPoly n) :
+  ∃ T r hasTail c,
+    2 * r ≤ n ∧
+      (hasTail = true → 2 * r < n) ∧
+        ∀ (x : QuadraticRigidity.Prelims.BitString n),
+          QuadraticRigidity.DicksonAndQuad.evalQuad Q (T.toFun x) =
+            QuadraticRigidity.DicksonAndQuad.evalDickson n r hasTail c x
+QuadraticRigidity.DicksonAndQuad.dickson_counterexample_pure_linear :
+  have Q := { const := false, lin := fun x => true, quad := fun x x_1 => true };
+  ¬∃ L r hasTail c,
+      2 * r ≤ 2 ∧
+        (hasTail = true → 2 * r < 2) ∧
+          ∀ (x : QuadraticRigidity.Prelims.BitString 2),
+            QuadraticRigidity.DicksonAndQuad.evalQuad Q (L.toFun x) =
+              QuadraticRigidity.DicksonAndQuad.evalDickson 2 r hasTail c x
+QuadraticRigidity.DicksonAndQuad.universal_quad_product_rigidity {n : Nat}
+  (P1 P2 : QuadraticRigidity.Prelims.BitString n → Bool) (h1 : QuadraticRigidity.DicksonAndQuad.IsQuad P1)
+  (h2 : QuadraticRigidity.DicksonAndQuad.IsQuad P2)
+  (h12 : QuadraticRigidity.DicksonAndQuad.IsQuad fun x => P1 x && P2 x) :
+  ∃ c1 c2 R,
+    QuadraticRigidity.DicksonAndQuad.IsRankLe2Quad R ∧
+      ∀ (x : QuadraticRigidity.Prelims.BitString n), (P1 x && P2 x) = (c1 && P1 x ^^ c2 && P2 x ^^ R x)
+QuadraticRigidity.DicksonAndQuad.fin_injective_surjective {N : Nat} (f : Fin N → Fin N)
+  (hinj : ∀ (x y : Fin N), f x = f y → x = y) (b : Fin N) : ∃ x, f x = b
+QuadraticRigidity.DicksonAndQuad.f2_square_surjective_of_ker_trivial {m : Nat}
+  (A : QuadraticRigidity.Prelims.F2Matrix m m)
+  (hker :
+    ∀ (u : QuadraticRigidity.Prelims.BitString m),
+      (∀ (j : Fin m), QuadraticRigidity.Prelims.mulVec A u j = false) → ∀ (r : Fin m), u r = false)
+  (b : QuadraticRigidity.Prelims.BitString m) : ∃ x, QuadraticRigidity.Prelims.mulVec A x = b
+QuadraticRigidity.DicksonAndQuad.full_dim_gates_in_span_and_quad {n m : Nat}
+  {F : Fin m → QuadraticRigidity.Prelims.BitString n → Bool}
+  (hQuad : ∀ (r : Fin m), QuadraticRigidity.DicksonAndQuad.IsQuad (F r))
+  (hIndep : QuadraticRigidity.DicksonAndQuad.LinIndepModAffine F) (C : QuadraticRigidity.BoolCircuit.BoolCircuit n m m)
+  (hC : QuadraticRigidity.BoolCircuit.Computes C F) :
+  (∃ V,
+      (∀ (u : Fin m → Bool),
+          (∀ (t : Fin m), (QuadraticRigidity.Prelims.xorSum m fun r => u r && V t r) = false) →
+            ∀ (r : Fin m), u r = false) ∧
+        ∀ (j : Fin m),
+          ∃ A,
+            QuadraticRigidity.BoolCircuit.IsAffine A ∧
+              ∀ (x : QuadraticRigidity.Prelims.BitString n),
+                QuadraticRigidity.BoolCircuit.evalGates C x j =
+                  ((QuadraticRigidity.Prelims.xorSum m fun r => V j r && F r x) ^^ A x)) ∧
+    ∀ (j : Fin m), QuadraticRigidity.DicksonAndQuad.IsQuad fun x => QuadraticRigidity.BoolCircuit.evalGates C x j
+QuadraticRigidity.DicksonAndQuad.universal_m_gate_quadratic_rigidity_in_span {n m : Nat}
+  {F : Fin m → QuadraticRigidity.Prelims.BitString n → Bool}
+  (hQuad : ∀ (r : Fin m), QuadraticRigidity.DicksonAndQuad.IsQuad (F r))
+  (hIndep : QuadraticRigidity.DicksonAndQuad.LinIndepModAffine F) (hMC : QuadraticRigidity.BoolCircuit.HasMC F m) :
+  ∃ W,
+    (∀ (u : Fin m → Bool),
+        (∀ (t : Fin m), (QuadraticRigidity.Prelims.xorSum m fun r => u r && W t r) = false) →
+          ∀ (r : Fin m), u r = false) ∧
+      ∀ (t : Fin m),
+        QuadraticRigidity.DicksonAndQuad.IsRankLe2Quad fun x =>
+          QuadraticRigidity.Prelims.xorSum m fun r => W t r && F r x
+QuadraticRigidity.DicksonAndQuad.mc_gt_of_dual_blocks_rank2 {n m : Nat}
+  {F : Fin m → QuadraticRigidity.Prelims.BitString n → Bool}
+  (hQuad : ∀ (r : Fin m), QuadraticRigidity.DicksonAndQuad.IsQuad (F r))
+  (hIndep : QuadraticRigidity.DicksonAndQuad.LinIndepModAffine F) (u : Fin m → Bool) (hu : ∃ r0, u r0 = true)
+  (hblock :
+    ∀ (w : Fin m → Bool),
+      (QuadraticRigidity.Prelims.xorSum m fun r => u r && w r) = true →
+        ¬QuadraticRigidity.DicksonAndQuad.IsRankLe2Quad fun x =>
+            QuadraticRigidity.Prelims.xorSum m fun r => w r && F r x) :
+  ¬QuadraticRigidity.BoolCircuit.HasMC F m
+QuadraticRigidity.DicksonAndQuad.mc_gt_of_dual_blocks_altMat_rank2 {n m : Nat}
+  (Q : Fin m → QuadraticRigidity.DicksonAndQuad.QuadPoly n)
+  (hIndep : QuadraticRigidity.DicksonAndQuad.LinIndepModAffine fun r => QuadraticRigidity.DicksonAndQuad.evalQuad (Q r))
+  (u : Fin m → Bool) (hu : ∃ r0, u r0 = true)
+  (hblock :
+    ∀ (w : Fin m → Bool),
+      (QuadraticRigidity.Prelims.xorSum m fun r => u r && w r) = true →
+        ¬QuadraticRigidity.Prelims.HasF2Factor
+            (QuadraticRigidity.DicksonAndQuad.altMat (QuadraticRigidity.DicksonAndQuad.combQuadPoly w Q)) 2) :
+  ¬QuadraticRigidity.BoolCircuit.HasMC (fun r => QuadraticRigidity.DicksonAndQuad.evalQuad (Q r)) m
+QuadraticRigidity.MM2x2LowerBound.mc_ge_of_linIndepModAffine {n k : Nat}
+  {F : Fin (k + 1) → QuadraticRigidity.Prelims.BitString n → Bool}
+  (hIndep : QuadraticRigidity.DicksonAndQuad.LinIndepModAffine F) : ¬QuadraticRigidity.BoolCircuit.HasMC F k
+QuadraticRigidity.MM2x2LowerBound.alt4_pfaffian_rank_ge_4 {M : QuadraticRigidity.Prelims.F2Matrix 4 4}
+  (hdiag : ∀ (i : Fin 4), M i i = false) (hsymm : ∀ (i j : Fin 4), M i j = M j i)
+  (hpf :
+    QuadraticRigidity.MM2x2LowerBound.pf4 (M ⟨0, ⋯⟩ ⟨1, ⋯⟩) (M ⟨0, ⋯⟩ ⟨2, ⋯⟩) (M ⟨0, ⋯⟩ ⟨3, ⋯⟩) (M ⟨1, ⋯⟩ ⟨2, ⋯⟩)
+        (M ⟨1, ⋯⟩ ⟨3, ⋯⟩) (M ⟨2, ⋯⟩ ⟨3, ⋯⟩) =
+      true)
+  {r : Nat} (hfac : QuadraticRigidity.Prelims.HasF2Factor M r) : 4 ≤ r
+QuadraticRigidity.MM2x2LowerBound.not_hasF2Factor2_of_pfaffian {n : Nat} {A : QuadraticRigidity.Prelims.F2Matrix n n}
+  (hdiag : ∀ (i : Fin n), A i i = false) (hsymm : ∀ (i j : Fin n), A i j = A j i) (v0 v1 v2 v3 : Fin n)
+  (hpf : QuadraticRigidity.MM2x2LowerBound.pf4 (A v0 v1) (A v0 v2) (A v0 v3) (A v1 v2) (A v1 v3) (A v2 v3) = true) :
+  ¬QuadraticRigidity.Prelims.HasF2Factor A 2
+QuadraticRigidity.MM2x2LowerBound.linIndepModAffine_of_inv_submatrix {n m : Nat}
+  (A : Fin m → QuadraticRigidity.Prelims.F2Matrix n n) (pi qi : Fin m → Fin n)
+  (inv : QuadraticRigidity.Prelims.F2Matrix m m)
+  (hinv : ∀ (r b : Fin m), (QuadraticRigidity.Prelims.xorSum m fun a => A r (pi a) (qi a) && inv a b) = decide (r = b))
+  {F : Fin m → QuadraticRigidity.Prelims.BitString n → Bool}
+  (hQuad :
+    ∀ (r : Fin m),
+      ∃ Q,
+        (∀ (x : QuadraticRigidity.Prelims.BitString n), F r x = QuadraticRigidity.DicksonAndQuad.evalQuad Q x) ∧
+          QuadraticRigidity.DicksonAndQuad.altMat Q = A r) :
+  QuadraticRigidity.DicksonAndQuad.LinIndepModAffine F
+QuadraticRigidity.MM2x2LowerBound.mc_gt_of_altMat_rigidity {n m : Nat}
+  {F : Fin m → QuadraticRigidity.Prelims.BitString n → Bool} (A : Fin m → QuadraticRigidity.Prelims.F2Matrix n n)
+  (hQuad :
+    ∀ (r : Fin m),
+      ∃ Q,
+        (∀ (x : QuadraticRigidity.Prelims.BitString n), F r x = QuadraticRigidity.DicksonAndQuad.evalQuad Q x) ∧
+          QuadraticRigidity.DicksonAndQuad.altMat Q = A r)
+  (hIndep : QuadraticRigidity.DicksonAndQuad.LinIndepModAffine F) (u : Fin m → Bool) (hu : ∃ r0, u r0 = true)
+  (hblock :
+    ∀ (w : Fin m → Bool),
+      (QuadraticRigidity.Prelims.xorSum m fun r => u r && w r) = true →
+        ¬QuadraticRigidity.Prelims.HasF2Factor (fun i j => QuadraticRigidity.Prelims.xorSum m fun r => w r && A r i j)
+            2) :
+  ¬QuadraticRigidity.BoolCircuit.HasMC F m
+QuadraticRigidity.MM2x2LowerBound.quad_polarize {n : Nat} (Q : QuadraticRigidity.DicksonAndQuad.QuadPoly n)
+  (x u v : QuadraticRigidity.Prelims.BitString n) :
+  (QuadraticRigidity.DicksonAndQuad.evalQuad Q
+          (QuadraticRigidity.DicksonAndQuad.xorVec x (QuadraticRigidity.DicksonAndQuad.xorVec u v)) ^^
+        QuadraticRigidity.DicksonAndQuad.evalQuad Q (QuadraticRigidity.DicksonAndQuad.xorVec x u) ^^
+      (QuadraticRigidity.DicksonAndQuad.evalQuad Q (QuadraticRigidity.DicksonAndQuad.xorVec x v) ^^
+        QuadraticRigidity.DicksonAndQuad.evalQuad Q x)) =
+    QuadraticRigidity.Prelims.xorSum n fun i =>
+      QuadraticRigidity.Prelims.xorSum n fun j => QuadraticRigidity.DicksonAndQuad.altMat Q i j && (u i && v j)
+QuadraticRigidity.MM2x2LowerBound.isAffine_quad_shift {n : Nat} {f : QuadraticRigidity.Prelims.BitString n → Bool}
+  (hf : QuadraticRigidity.DicksonAndQuad.IsQuad f) (s : QuadraticRigidity.Prelims.BitString n) :
+  QuadraticRigidity.BoolCircuit.IsAffine fun x => f (QuadraticRigidity.DicksonAndQuad.xorVec x s) ^^ f x
+QuadraticRigidity.MM2x2LowerBound.mc_quad_shift_invariant {n m k : Nat}
+  {F : Fin m → QuadraticRigidity.Prelims.BitString n → Bool}
+  (hQuad : ∀ (r : Fin m), QuadraticRigidity.DicksonAndQuad.IsQuad (F r)) (s : QuadraticRigidity.Prelims.BitString n)
+  (hMC : QuadraticRigidity.BoolCircuit.HasMC (fun r x => F r (QuadraticRigidity.DicksonAndQuad.xorVec x s)) k) :
+  QuadraticRigidity.BoolCircuit.HasMC F k
+QuadraticRigidity.MM2x2LowerBound.altMat_comp_affineMap {n' n : Nat} (T : QuadraticRigidity.BoolCircuit.AffineMap n' n)
+  (Q : QuadraticRigidity.DicksonAndQuad.QuadPoly n) :
+  ∃ Q',
+    (∀ (y : QuadraticRigidity.Prelims.BitString n'),
+        QuadraticRigidity.DicksonAndQuad.evalQuad Q (QuadraticRigidity.BoolCircuit.evalAffine T y) =
+          QuadraticRigidity.DicksonAndQuad.evalQuad Q' y) ∧
+      QuadraticRigidity.DicksonAndQuad.altMat Q' = fun a b =>
+        QuadraticRigidity.Prelims.xorSum n fun i =>
+          QuadraticRigidity.Prelims.xorSum n fun j =>
+            QuadraticRigidity.DicksonAndQuad.altMat Q i j && (T.M i a && T.M j b)
+QuadraticRigidity.MM2x2LowerBound.hyperplaneMap_dot_eq {n L : Nat} (hpos : 0 < L) (hlt : L < 2 ^ (n + 1)) (b : Bool)
+  (y : QuadraticRigidity.Prelims.BitString n) :
+  (QuadraticRigidity.Prelims.xorSum (n + 1) fun i =>
+      QuadraticRigidity.Prelims.bitAt L ↑i &&
+        QuadraticRigidity.BoolCircuit.evalAffine (QuadraticRigidity.MM2x2LowerBound.hyperplaneMap n L b) y i) =
+    b
+QuadraticRigidity.MM2x2LowerBound.mc_quad_hyperplane_shift_invariant {n m k L : Nat}
+  {F : Fin m → QuadraticRigidity.Prelims.BitString (n + 1) → Bool}
+  (hQuad : ∀ (r : Fin m), QuadraticRigidity.DicksonAndQuad.IsQuad (F r)) (b : Bool)
+  (hMC :
+    QuadraticRigidity.BoolCircuit.HasMC
+      (fun r y =>
+        F r (QuadraticRigidity.BoolCircuit.evalAffine (QuadraticRigidity.MM2x2LowerBound.hyperplaneMap n L b) y))
+      k) :
+  QuadraticRigidity.BoolCircuit.HasMC
+    (fun r y =>
+      F r (QuadraticRigidity.BoolCircuit.evalAffine (QuadraticRigidity.MM2x2LowerBound.hyperplaneMap n L false) y))
+    k
+QuadraticRigidity.MM2x2LowerBound.altMat_hyperplaneMap {n L : Nat} (b : Bool)
+  (Q : QuadraticRigidity.DicksonAndQuad.QuadPoly (n + 1)) :
+  ∃ Q',
+    (∀ (y : QuadraticRigidity.Prelims.BitString n),
+        QuadraticRigidity.DicksonAndQuad.evalQuad Q
+            (QuadraticRigidity.BoolCircuit.evalAffine (QuadraticRigidity.MM2x2LowerBound.hyperplaneMap n L b) y) =
+          QuadraticRigidity.DicksonAndQuad.evalQuad Q' y) ∧
+      QuadraticRigidity.DicksonAndQuad.altMat Q' =
+        QuadraticRigidity.MM2x2LowerBound.restrictAltMat n (QuadraticRigidity.DicksonAndQuad.altMat Q) L
+QuadraticRigidity.MM2x2LowerBound.checkCertL2_sound {F : Fin 4 → QuadraticRigidity.Prelims.BitString 7 → Bool}
+  (q0 q1 q2 q3 : QuadraticRigidity.MM2x2LowerBound.Alt7)
+  (hQ :
+    ∀ (r : Fin 4),
+      ∃ Q,
+        (∀ (x : QuadraticRigidity.Prelims.BitString 7), F r x = QuadraticRigidity.DicksonAndQuad.evalQuad Q x) ∧
+          QuadraticRigidity.DicksonAndQuad.altMat Q =
+            QuadraticRigidity.MM2x2LowerBound.alt7ToMat
+              (match ↑r with
+              | 0 => q0
+              | 1 => q1
+              | 2 => q2
+              | x => q3))
+  (L2 : Fin 128) (c : QuadraticRigidity.MM2x2CertData.CertL2)
+  (hcheck : QuadraticRigidity.MM2x2LowerBound.checkCertL2 q0 q1 q2 q3 (↑L2) c = true) :
+  ¬QuadraticRigidity.BoolCircuit.HasMC
+      (fun r y =>
+        F r
+          (QuadraticRigidity.BoolCircuit.evalAffine (QuadraticRigidity.MM2x2LowerBound.hyperplaneMap 6 (↑L2) false) y))
+      4
+QuadraticRigidity.MM2x2LowerBound.checkTreeL2_sound {F : Fin 4 → QuadraticRigidity.Prelims.BitString 7 → Bool}
+  (q0 q1 q2 q3 : QuadraticRigidity.MM2x2LowerBound.Alt7)
+  (hQ :
+    ∀ (r : Fin 4),
+      ∃ Q,
+        (∀ (x : QuadraticRigidity.Prelims.BitString 7), F r x = QuadraticRigidity.DicksonAndQuad.evalQuad Q x) ∧
+          QuadraticRigidity.DicksonAndQuad.altMat Q =
+            QuadraticRigidity.MM2x2LowerBound.alt7ToMat
+              (match ↑r with
+              | 0 => q0
+              | 1 => q1
+              | 2 => q2
+              | x => q3))
+  (allowNone : Nat → Bool) (t : QuadraticRigidity.MM2x2CertData.BinTree (Option QuadraticRigidity.MM2x2CertData.CertL2))
+  (h : QuadraticRigidity.MM2x2LowerBound.checkTreeL2 q0 q1 q2 q3 allowNone 7 0 t = true) (L2 : Fin 128) :
+  allowNone ↑L2 = false →
+    ¬QuadraticRigidity.BoolCircuit.HasMC
+        (fun r y =>
+          F r
+            (QuadraticRigidity.BoolCircuit.evalAffine (QuadraticRigidity.MM2x2LowerBound.hyperplaneMap 6 (↑L2) false)
+              y))
+        4
+QuadraticRigidity.MM2x2LowerBound.checkCertL3_sound {F : Fin 3 → QuadraticRigidity.Prelims.BitString 6 → Bool}
+  (q0 q1 q2 : QuadraticRigidity.MM2x2LowerBound.Alt6)
+  (hQ :
+    ∀ (r : Fin 3),
+      ∃ Q,
+        (∀ (x : QuadraticRigidity.Prelims.BitString 6), F r x = QuadraticRigidity.DicksonAndQuad.evalQuad Q x) ∧
+          QuadraticRigidity.DicksonAndQuad.altMat Q =
+            QuadraticRigidity.MM2x2LowerBound.alt6ToMat
+              (match ↑r with
+              | 0 => q0
+              | 1 => q1
+              | x => q2))
+  (L3 : Fin 64) (c : QuadraticRigidity.MM2x2CertData.CertL3)
+  (hcheck : QuadraticRigidity.MM2x2LowerBound.checkCertL3 q0 q1 q2 (↑L3) c = true) :
+  ¬QuadraticRigidity.BoolCircuit.HasMC
+      (fun r y =>
+        F r
+          (QuadraticRigidity.BoolCircuit.evalAffine (QuadraticRigidity.MM2x2LowerBound.hyperplaneMap 5 (↑L3) false) y))
+      3
+QuadraticRigidity.MM2x2LowerBound.checkTreeL3_sound {F : Fin 3 → QuadraticRigidity.Prelims.BitString 6 → Bool}
+  (q0 q1 q2 : QuadraticRigidity.MM2x2LowerBound.Alt6)
+  (hQ :
+    ∀ (r : Fin 3),
+      ∃ Q,
+        (∀ (x : QuadraticRigidity.Prelims.BitString 6), F r x = QuadraticRigidity.DicksonAndQuad.evalQuad Q x) ∧
+          QuadraticRigidity.DicksonAndQuad.altMat Q =
+            QuadraticRigidity.MM2x2LowerBound.alt6ToMat
+              (match ↑r with
+              | 0 => q0
+              | 1 => q1
+              | x => q2))
+  (allowNone : Nat → Bool) (t : QuadraticRigidity.MM2x2CertData.BinTree (Option QuadraticRigidity.MM2x2CertData.CertL3))
+  (h : QuadraticRigidity.MM2x2LowerBound.checkTreeL3 q0 q1 q2 allowNone 6 0 t = true) (L3 : Fin 64) :
+  allowNone ↑L3 = false →
+    ¬QuadraticRigidity.BoolCircuit.HasMC
+        (fun r y =>
+          F r
+            (QuadraticRigidity.BoolCircuit.evalAffine (QuadraticRigidity.MM2x2LowerBound.hyperplaneMap 5 (↑L3) false)
+              y))
+        3
+QuadraticRigidity.MM2x2LowerBound.mm2x2Spec_eq_evalQuad (r : Fin 4) (x : QuadraticRigidity.Prelims.BitString 8) :
+  QuadraticRigidity.MM2x2LowerBound.mm2x2Spec r x =
+    QuadraticRigidity.DicksonAndQuad.evalQuad (QuadraticRigidity.MM2x2LowerBound.mm2x2Quad r) x
+QuadraticRigidity.MM2x2LowerBound.strassenCircuit_computes :
+  QuadraticRigidity.BoolCircuit.Computes QuadraticRigidity.MM2x2LowerBound.strassenCircuit
+    QuadraticRigidity.MM2x2LowerBound.mm2x2Spec
+QuadraticRigidity.MM2x2LowerBound.mm2x2_mc_le_7 :
+  QuadraticRigidity.BoolCircuit.HasMC QuadraticRigidity.MM2x2LowerBound.mm2x2Spec 7
+QuadraticRigidity.MM2x2LowerBound.minors_2x3_mc_le_5 :
+  QuadraticRigidity.BoolCircuit.HasMC QuadraticRigidity.MM2x2LowerBound.minors2x3Spec 5
+QuadraticRigidity.MM2x2LowerBound.orbit3L3_certs_verified :
+  QuadraticRigidity.MM2x2LowerBound.checkTreeL3 QuadraticRigidity.MM2x2LowerBound.orb3MinQ0
+      QuadraticRigidity.MM2x2LowerBound.orb3MinQ1 QuadraticRigidity.MM2x2LowerBound.orb3MinQ2 (fun L => L == 0) 6 0
+      QuadraticRigidity.MM2x2CertData.orbit3L3Tree =
+    true
+QuadraticRigidity.MM2x2LowerBound.orbit3MinorsSlice_mc_ge_5 :
+  ¬QuadraticRigidity.BoolCircuit.HasMC QuadraticRigidity.MM2x2LowerBound.orbit3MinorsSlice 4
+QuadraticRigidity.MM2x2LowerBound.minors_2x3_mc_ge_5 :
+  ¬QuadraticRigidity.BoolCircuit.HasMC QuadraticRigidity.MM2x2LowerBound.minors2x3Spec 4
+QuadraticRigidity.MM2x2LowerBound.minors_2x3_mc_eq_5 :
+  QuadraticRigidity.BoolCircuit.HasMC QuadraticRigidity.MM2x2LowerBound.minors2x3Spec 5 ∧
+    ¬QuadraticRigidity.BoolCircuit.HasMC QuadraticRigidity.MM2x2LowerBound.minors2x3Spec 4
+QuadraticRigidity.MM2x2LowerBound.orbit0_mc_ge_6 :
+  ¬QuadraticRigidity.BoolCircuit.HasMC (QuadraticRigidity.MM2x2LowerBound.restrictMM2x2 1 false) 5
+QuadraticRigidity.MM2x2LowerBound.orbit1L2_certs_verified :
+  QuadraticRigidity.MM2x2LowerBound.checkTreeL2 QuadraticRigidity.MM2x2LowerBound.orb1Q0
+      QuadraticRigidity.MM2x2LowerBound.orb1Q1 QuadraticRigidity.MM2x2LowerBound.orb1Q2
+      QuadraticRigidity.MM2x2LowerBound.orb1Q3 QuadraticRigidity.MM2x2LowerBound.orbit1AllowNone 7 0
+      QuadraticRigidity.MM2x2CertData.orbit1L2Tree =
+    true
+QuadraticRigidity.MM2x2LowerBound.orbit1_mc_ge_6 :
+  ¬QuadraticRigidity.BoolCircuit.HasMC (QuadraticRigidity.MM2x2LowerBound.restrictMM2x2 6 false) 5
+QuadraticRigidity.MM2x2LowerBound.orbit2L2_certs_verified :
+  QuadraticRigidity.MM2x2LowerBound.checkTreeL2 QuadraticRigidity.MM2x2LowerBound.orb2Q0
+      QuadraticRigidity.MM2x2LowerBound.orb2Q1 QuadraticRigidity.MM2x2LowerBound.orb2Q2
+      QuadraticRigidity.MM2x2LowerBound.orb2Q3 QuadraticRigidity.MM2x2LowerBound.orbit2AllowNone 7 0
+      QuadraticRigidity.MM2x2CertData.orbit2L2Tree =
+    true
+QuadraticRigidity.MM2x2LowerBound.orbit2_L2_2_mc_ge_5 :
+  ¬QuadraticRigidity.BoolCircuit.HasMC
+      (fun r z =>
+        QuadraticRigidity.MM2x2LowerBound.restrictMM2x2 17 false r
+          (QuadraticRigidity.BoolCircuit.evalAffine (QuadraticRigidity.MM2x2LowerBound.hyperplaneMap 6 2 false) z))
+      4
+QuadraticRigidity.MM2x2LowerBound.orbit2_mc_ge_6 :
+  ¬QuadraticRigidity.BoolCircuit.HasMC (QuadraticRigidity.MM2x2LowerBound.restrictMM2x2 17 false) 5
+QuadraticRigidity.MM2x2LowerBound.orbit3L2_certs_verified :
+  QuadraticRigidity.MM2x2LowerBound.checkTreeL2 QuadraticRigidity.MM2x2LowerBound.orb3Q0
+      QuadraticRigidity.MM2x2LowerBound.orb3Q1 QuadraticRigidity.MM2x2LowerBound.orb3Q2
+      QuadraticRigidity.MM2x2LowerBound.orb3Q3 QuadraticRigidity.MM2x2LowerBound.orbit3AllowNone 7 0
+      QuadraticRigidity.MM2x2CertData.orbit3L2Tree =
+    true
+QuadraticRigidity.MM2x2LowerBound.orbit3_L2_33_mc_ge_5 :
+  ¬QuadraticRigidity.BoolCircuit.HasMC
+      (fun r z =>
+        QuadraticRigidity.MM2x2LowerBound.restrictMM2x2 18 false r
+          (QuadraticRigidity.BoolCircuit.evalAffine (QuadraticRigidity.MM2x2LowerBound.hyperplaneMap 6 33 false) z))
+      4
+QuadraticRigidity.MM2x2LowerBound.orbit3_mc_ge_6 :
+  ¬QuadraticRigidity.BoolCircuit.HasMC (QuadraticRigidity.MM2x2LowerBound.restrictMM2x2 18 false) 5
+QuadraticRigidity.MM2x2LowerBound.orbit4L2_certs_verified :
+  QuadraticRigidity.MM2x2LowerBound.checkTreeL2 QuadraticRigidity.MM2x2LowerBound.orb4Q0
+      QuadraticRigidity.MM2x2LowerBound.orb4Q1 QuadraticRigidity.MM2x2LowerBound.orb4Q2
+      QuadraticRigidity.MM2x2LowerBound.orb4Q3 (fun L => L == 0) 7 0 QuadraticRigidity.MM2x2CertData.orbit4L2Tree =
+    true
+QuadraticRigidity.MM2x2LowerBound.orbit4_mc_ge_6 :
+  ¬QuadraticRigidity.BoolCircuit.HasMC (QuadraticRigidity.MM2x2LowerBound.restrictMM2x2 22 false) 5
+QuadraticRigidity.MM2x2LowerBound.orbit5L2_certs_verified :
+  QuadraticRigidity.MM2x2LowerBound.checkTreeL2 QuadraticRigidity.MM2x2LowerBound.orb5Q0
+      QuadraticRigidity.MM2x2LowerBound.orb5Q1 QuadraticRigidity.MM2x2LowerBound.orb5Q2
+      QuadraticRigidity.MM2x2LowerBound.orb5Q3 (fun L => L == 0) 7 0 QuadraticRigidity.MM2x2CertData.orbit5L2Tree =
+    true
+QuadraticRigidity.MM2x2LowerBound.orbit5_mc_ge_6 :
+  ¬QuadraticRigidity.BoolCircuit.HasMC (QuadraticRigidity.MM2x2LowerBound.restrictMM2x2 102 false) 5
+QuadraticRigidity.MM2x2LowerBound.autFwd_autInv (u v w : QuadraticRigidity.MM2x2CertData.Ix6) (sw : Bool)
+  (x : QuadraticRigidity.Prelims.BitString 8) :
+  QuadraticRigidity.MM2x2LowerBound.autFwd u v w sw (QuadraticRigidity.MM2x2LowerBound.autInv u v w sw x) = x
+QuadraticRigidity.MM2x2LowerBound.mm2x2_autFwd_equivariant (u v w : QuadraticRigidity.MM2x2CertData.Ix6) (sw : Bool)
+  (x : QuadraticRigidity.Prelims.BitString 8) (r : Fin 4) :
+  QuadraticRigidity.MM2x2LowerBound.mm2x2Spec r (QuadraticRigidity.MM2x2LowerBound.autFwd u v w sw x) =
+    QuadraticRigidity.MM2x2LowerBound.outAction u w sw (fun q => QuadraticRigidity.MM2x2LowerBound.mm2x2Spec q x) r
+QuadraticRigidity.MM2x2LowerBound.orbitMap255_verified :
+  QuadraticRigidity.MM2x2LowerBound.checkOrbitTree 8 0 QuadraticRigidity.MM2x2CertData.orbitMapTree = true
+QuadraticRigidity.MM2x2LowerBound.mc_orbit_reduce {L k : Nat} (hpos : 0 < L) (hlt : L < 256)
+  (e : QuadraticRigidity.MM2x2CertData.OrbitMapEntry)
+  (hdual :
+    ∀ (x : QuadraticRigidity.Prelims.BitString 8),
+      QuadraticRigidity.MM2x2LowerBound.dotMask8 (QuadraticRigidity.MM2x2LowerBound.orbitRepMask e.orbitId)
+          (QuadraticRigidity.MM2x2LowerBound.autFwd e.uIdx e.vIdx e.wIdx e.swapFlag x) =
+        QuadraticRigidity.MM2x2LowerBound.dotMask8 L x)
+  (hMC : QuadraticRigidity.BoolCircuit.HasMC (QuadraticRigidity.MM2x2LowerBound.restrictMM2x2 L false) k) :
+  QuadraticRigidity.BoolCircuit.HasMC
+    (QuadraticRigidity.MM2x2LowerBound.restrictMM2x2 (QuadraticRigidity.MM2x2LowerBound.orbitRepMask e.orbitId) false) k
+QuadraticRigidity.MM2x2LowerBound.restrictMM2x2_mc_ge_6 (L : Fin 256) (hL : ↑L ≠ 0) (b : Bool) :
+  ¬QuadraticRigidity.BoolCircuit.HasMC (QuadraticRigidity.MM2x2LowerBound.restrictMM2x2 (↑L) b) 5
+QuadraticRigidity.MM2x2LowerBound.mm2x2_mc_ge_7 :
+  ¬QuadraticRigidity.BoolCircuit.HasMC QuadraticRigidity.MM2x2LowerBound.mm2x2Spec 6
+QuadraticRigidity.MM2x2LowerBound.mm2x2_mc_eq_7 :
+  QuadraticRigidity.BoolCircuit.HasMC QuadraticRigidity.MM2x2LowerBound.mm2x2Spec 7 ∧
+    ¬QuadraticRigidity.BoolCircuit.HasMC QuadraticRigidity.MM2x2LowerBound.mm2x2Spec 6
+QuadraticRigidity.MM2x2LowerBound.gf4_mc_le_3 :
+  QuadraticRigidity.BoolCircuit.HasMC QuadraticRigidity.MM2x2LowerBound.gf4Spec 3
+QuadraticRigidity.MM2x2LowerBound.gf4_mc_ge_3 :
+  ¬QuadraticRigidity.BoolCircuit.HasMC QuadraticRigidity.MM2x2LowerBound.gf4Spec 2
+QuadraticRigidity.MM2x2LowerBound.gf4_mc_eq_3 :
+  QuadraticRigidity.BoolCircuit.HasMC QuadraticRigidity.MM2x2LowerBound.gf4Spec 3 ∧
+    ¬QuadraticRigidity.BoolCircuit.HasMC QuadraticRigidity.MM2x2LowerBound.gf4Spec 2
+QuadraticRigidity.MM2x2LowerBound.mul3_mc_le_6 :
+  QuadraticRigidity.BoolCircuit.HasMC QuadraticRigidity.MM2x2LowerBound.mul3Spec 6
+QuadraticRigidity.MM2x2LowerBound.mul3_mc_ge_6 :
+  ¬QuadraticRigidity.BoolCircuit.HasMC QuadraticRigidity.MM2x2LowerBound.mul3Spec 5
+QuadraticRigidity.MM2x2LowerBound.mul3_mc_eq_6 :
+  QuadraticRigidity.BoolCircuit.HasMC QuadraticRigidity.MM2x2LowerBound.mul3Spec 6 ∧
+    ¬QuadraticRigidity.BoolCircuit.HasMC QuadraticRigidity.MM2x2LowerBound.mul3Spec 5
+QuadraticRigidity.CubicWitnesses.s6_circulant_4and_exact (x0 x1 x2 x3 x4 x5 : Bool) :
+  QuadraticRigidity.CubicWitnesses.s6Circulant4And x0 x1 x2 x3 x4 x5 =
+    QuadraticRigidity.CubicWitnesses.s6CirculantSpec x0 x1 x2 x3 x4 x5
+QuadraticRigidity.CubicWitnesses.s6_circulant_4and_not_formal_int :
+  QuadraticRigidity.CubicWitnesses.s6Circulant4AndInt 1 0 1 0 1 0 ≠
+    QuadraticRigidity.CubicWitnesses.s6CirculantSpecInt 1 0 1 0 1 0
+QuadraticRigidity.CubicWitnesses.matmul2x2_strassen_winograd_7and_exact (a00 a01 a10 a11 b00 b01 b10 b11 : Bool) :
+  QuadraticRigidity.CubicWitnesses.matMul2x2StrassenWinograd a00 a01 a10 a11 b00 b01 b10 b11 =
+    (a00 && b00 ^^ a10 && b10, a00 && b01 ^^ a10 && b11, a01 && b00 ^^ a11 && b10, a01 && b01 ^^ a11 && b11)
+QuadraticRigidity.CubicWitnesses.f31_strassen_winograd_11and_exact
+  (a00 a01 a10 a11 b00 b01 b10 b11 c00 c01 c10 c11 : Bool) :
+  QuadraticRigidity.CubicWitnesses.f31StrassenWinograd11And a00 a01 a10 a11 b00 b01 b10 b11 c00 c01 c10 c11 =
+    QuadraticRigidity.CubicWitnesses.f31MultiHotSpec a00 a01 a10 a11 b00 b01 b10 b11 c00 c01 c10 c11
+QuadraticRigidity.CubicWitnesses.tr6_x13_4and_exact (x : Fin 64) :
+  QuadraticRigidity.CubicWitnesses.tr6_x13_4and x = QuadraticRigidity.CubicWitnesses.tr6_x13 x
+QuadraticRigidity.CubicWitnesses.tr6_x13_4and_formal_deg4_witness :
+  QuadraticRigidity.CubicWitnesses.formalT4Coeff_tr6_x13_4and false false true true false false = true
+QuadraticRigidity.CubicWitnesses.tr6_x13_no_deg2_annihilator_of_f (c : Fin 22 → Bool)
+  (hann :
+    ∀ (x : Fin 64),
+      QuadraticRigidity.CubicWitnesses.tr6_x13 x = true → QuadraticRigidity.CubicWitnesses.evalDeg2Poly6 c x = false)
+  (j : Fin 22) : c j = false
+QuadraticRigidity.CubicWitnesses.tr6_x13_no_deg2_annihilator_of_not_f (c : Fin 22 → Bool)
+  (hann :
+    ∀ (x : Fin 64),
+      QuadraticRigidity.CubicWitnesses.tr6_x13 x = false → QuadraticRigidity.CubicWitnesses.evalDeg2Poly6 c x = false)
+  (j : Fin 22) : c j = false
+QuadraticRigidity.CubicWitnesses.s6_circulant_depth2_4and_exact (x0 x1 x2 x3 x4 x5 : Bool) :
+  QuadraticRigidity.CubicWitnesses.s6_circulant_d2_4and x0 x1 x2 x3 x4 x5 =
+    QuadraticRigidity.CubicWitnesses.s6CirculantSpec x0 x1 x2 x3 x4 x5
+QuadraticRigidity.CubicWitnesses.minors_2x3_bilinear_5and_exact (m10 m11 m12 m20 m21 m22 : Bool) :
+  QuadraticRigidity.CubicWitnesses.minors2x3_bilinear_5and m10 m11 m12 m20 m21 m22 =
+    (m10 && m21 ^^ m11 && m20, m10 && m22 ^^ m12 && m20, m11 && m22 ^^ m12 && m21)
+QuadraticRigidity.CubicWitnesses.det3_f2_bilinear_8and_exact (m00 m01 m02 m10 m11 m12 m20 m21 m22 : Bool) :
+  QuadraticRigidity.CubicWitnesses.det3F2_bilinear_8and m00 m01 m02 m10 m11 m12 m20 m21 m22 =
+    QuadraticRigidity.CubicWitnesses.det3F2Spec m00 m01 m02 m10 m11 m12 m20 m21 m22
+QuadraticRigidity.CubicRigidity.bool_leibniz_and {n : Nat} (f g : QuadraticRigidity.Prelims.BitString n → Bool)
+  (v : Fin n) (x : QuadraticRigidity.Prelims.BitString n) :
+  QuadraticRigidity.DicksonAndQuad.deriv1 (fun z => f z && g z) v x =
+    (QuadraticRigidity.DicksonAndQuad.deriv1 f v x && g x ^^ f x && QuadraticRigidity.DicksonAndQuad.deriv1 g v x ^^
+      QuadraticRigidity.DicksonAndQuad.deriv1 f v x && QuadraticRigidity.DicksonAndQuad.deriv1 g v x)
+QuadraticRigidity.CubicRigidity.bool_leibniz_and_shift {n : Nat} (f g : QuadraticRigidity.Prelims.BitString n → Bool)
+  (v : Fin n) (x : QuadraticRigidity.Prelims.BitString n) :
+  QuadraticRigidity.DicksonAndQuad.deriv1 (fun z => f z && g z) v x =
+    (QuadraticRigidity.DicksonAndQuad.deriv1 f v x && g (QuadraticRigidity.BoolCircuit.setCoord x v false) ^^
+      f (QuadraticRigidity.BoolCircuit.setCoord x v true) && QuadraticRigidity.DicksonAndQuad.deriv1 g v x)
+QuadraticRigidity.CubicRigidity.quad_mul_fourth_deriv_eq_wedge4 {n : Nat}
+  (Q1 Q2 : QuadraticRigidity.DicksonAndQuad.QuadPoly n) (a b c d : Fin n) (x : QuadraticRigidity.Prelims.BitString n) :
+  QuadraticRigidity.DicksonAndQuad.deriv1
+      (QuadraticRigidity.DicksonAndQuad.deriv1
+        (QuadraticRigidity.DicksonAndQuad.deriv1
+          (QuadraticRigidity.DicksonAndQuad.deriv1
+            (fun z => QuadraticRigidity.DicksonAndQuad.evalQuad Q1 z && QuadraticRigidity.DicksonAndQuad.evalQuad Q2 z)
+            d)
+          c)
+        b)
+      a x =
+    QuadraticRigidity.CubicRigidity.wedge4 (QuadraticRigidity.DicksonAndQuad.altMat Q1)
+      (QuadraticRigidity.DicksonAndQuad.altMat Q2) a b c d
+QuadraticRigidity.CubicRigidity.dickson_wedge_kernel_rank_ge_6 {n r : Nat} (hr : 3 ≤ r) (h2r : 2 * r ≤ n)
+  (B : QuadraticRigidity.Prelims.F2Matrix n n) (hdiag : ∀ (i : Fin n), B i i = false)
+  (hsymm : ∀ (i j : Fin n), B i j = B j i)
+  (hwedge :
+    ∀ (a b c d : Fin n),
+      QuadraticRigidity.CubicRigidity.PairwiseDistinct a b c d →
+        QuadraticRigidity.CubicRigidity.wedge4 (QuadraticRigidity.CubicRigidity.dicksonAlt n r) B a b c d = false)
+  (i j : Fin n) : B i j = (B ⟨0, ⋯⟩ ⟨1, ⋯⟩ && QuadraticRigidity.CubicRigidity.dicksonAlt n r i j)
+QuadraticRigidity.CubicRigidity.dickson_wedge_kernel_rank_4 {n : Nat} (hn : 4 ≤ n)
+  (B : QuadraticRigidity.Prelims.F2Matrix n n) (hdiag : ∀ (i : Fin n), B i i = false)
+  (_hsymm : ∀ (i j : Fin n), B i j = B j i)
+  (hwedge :
+    ∀ (a b c d : Fin n),
+      QuadraticRigidity.CubicRigidity.PairwiseDistinct a b c d →
+        QuadraticRigidity.CubicRigidity.wedge4 (QuadraticRigidity.CubicRigidity.dicksonAlt n 2) B a b c d = false) :
+  (∀ (i j : Fin n), 4 ≤ ↑i ∨ 4 ≤ ↑j → B i j = false) ∧ B ⟨0, ⋯⟩ ⟨1, ⋯⟩ = B ⟨2, ⋯⟩ ⟨3, ⋯⟩
+QuadraticRigidity.CubicRigidity.universal_rank6_cubic_product_collapse {n : Nat}
+  (Q1 Q2 : QuadraticRigidity.DicksonAndQuad.QuadPoly n)
+  (hdeg :
+    QuadraticRigidity.CubicRigidity.IsDegLe3 fun x =>
+      QuadraticRigidity.DicksonAndQuad.evalQuad Q1 x && QuadraticRigidity.DicksonAndQuad.evalQuad Q2 x)
+  (hrk : ¬QuadraticRigidity.Prelims.HasF2Factor (QuadraticRigidity.DicksonAndQuad.altMat Q1) 4) :
+  ∃ A,
+    QuadraticRigidity.BoolCircuit.IsAffine A ∧
+      ∀ (x : QuadraticRigidity.Prelims.BitString n),
+        (QuadraticRigidity.DicksonAndQuad.evalQuad Q1 x && QuadraticRigidity.DicksonAndQuad.evalQuad Q2 x) =
+          (QuadraticRigidity.DicksonAndQuad.evalQuad Q1 x && A x)
+QuadraticRigidity.CubicRigidity.universal_rank6_cubic_product_collapse_isQuad {n : Nat}
+  {P1 P2 : QuadraticRigidity.Prelims.BitString n → Bool} (Q1 : QuadraticRigidity.DicksonAndQuad.QuadPoly n)
+  (h1 : ∀ (x : QuadraticRigidity.Prelims.BitString n), P1 x = QuadraticRigidity.DicksonAndQuad.evalQuad Q1 x)
+  (h2 : QuadraticRigidity.DicksonAndQuad.IsQuad P2)
+  (hdeg : QuadraticRigidity.CubicRigidity.IsDegLe3 fun x => P1 x && P2 x)
+  (hrk : ¬QuadraticRigidity.Prelims.HasF2Factor (QuadraticRigidity.DicksonAndQuad.altMat Q1) 4) :
+  ∃ A,
+    QuadraticRigidity.BoolCircuit.IsAffine A ∧
+      ∀ (x : QuadraticRigidity.Prelims.BitString n), (P1 x && P2 x) = (P1 x && A x)
+QuadraticRigidity.CubicRigidity.universal_mc3_cubic_divisibility_or_quad {n : Nat}
+  {f : QuadraticRigidity.Prelims.BitString n → Bool} (hdeg : QuadraticRigidity.CubicRigidity.IsDegLe3 f)
+  (hMC : QuadraticRigidity.BoolCircuit.HasMC (fun x => f) 3) :
+  QuadraticRigidity.DicksonAndQuad.IsQuad f ∨
+    ∃ u,
+      (∃ i, u i = true) ∧
+        ∀ (b : Bool), QuadraticRigidity.DicksonAndQuad.IsQuad (QuadraticRigidity.CubicRigidity.restrictHyperplane f u b)
+QuadraticRigidity.CubicRigidity.universal_mc3_cubic_divisibility {n : Nat} (hn : 1 ≤ n)
+  {f : QuadraticRigidity.Prelims.BitString n → Bool} (hdeg : QuadraticRigidity.CubicRigidity.IsDegLe3 f)
+  (hMC : QuadraticRigidity.BoolCircuit.HasMC (fun x => f) 3) :
+  ∃ u,
+    (∃ i, u i = true) ∧
+      ∀ (b : Bool), QuadraticRigidity.DicksonAndQuad.IsQuad (QuadraticRigidity.CubicRigidity.restrictHyperplane f u b)
+QuadraticRigidity.CubicRigidity.mc_ge_cd3_add_two {n c : Nat} {f : QuadraticRigidity.Prelims.BitString n → Bool}
+  (hc : 2 ≤ c) (hdeg : QuadraticRigidity.CubicRigidity.IsDegLe3 f)
+  (hcd : QuadraticRigidity.CubicRigidity.HasCubicCodimGe f c) :
+  ¬QuadraticRigidity.BoolCircuit.HasMC (fun x => f) (c + 1)
+QuadraticRigidity.CubicRigidity.tr6_x13_mc_le_4 :
+  QuadraticRigidity.BoolCircuit.HasMC (fun x => QuadraticRigidity.CubicRigidity.tr6x13Fun) 4
+QuadraticRigidity.CubicRigidity.tr6_x13_cd3_ge_2 :
+  QuadraticRigidity.CubicRigidity.HasCubicCodimGe QuadraticRigidity.CubicRigidity.tr6x13Fun 2
+QuadraticRigidity.CubicRigidity.tr6_x13_mc_eq_4 :
+  QuadraticRigidity.BoolCircuit.HasMC (fun x => QuadraticRigidity.CubicRigidity.tr6x13Fun) 4 ∧
+    ¬QuadraticRigidity.BoolCircuit.HasMC (fun x => QuadraticRigidity.CubicRigidity.tr6x13Fun) 3
+QuadraticRigidity.CubicRigidity.s6_circulant_mc_le_4 :
+  QuadraticRigidity.BoolCircuit.HasMC (fun x => QuadraticRigidity.CubicRigidity.s6CirculantFun) 4
+QuadraticRigidity.CubicRigidity.s6_circulant_cd3_ge_2 :
+  QuadraticRigidity.CubicRigidity.HasCubicCodimGe QuadraticRigidity.CubicRigidity.s6CirculantFun 2
+QuadraticRigidity.CubicRigidity.s6_circulant_mc_eq_4 :
+  QuadraticRigidity.BoolCircuit.HasMC (fun x => QuadraticRigidity.CubicRigidity.s6CirculantFun) 4 ∧
+    ¬QuadraticRigidity.BoolCircuit.HasMC (fun x => QuadraticRigidity.CubicRigidity.s6CirculantFun) 3
+QuadraticRigidity.CubicRigidity.tr7_x7_cd3_ge_3 :
+  QuadraticRigidity.CubicRigidity.HasCubicCodimGe QuadraticRigidity.CubicRigidity.tr7x7Fun 3
+QuadraticRigidity.CubicRigidity.tr7_x7_mc_ge_5 :
+  ¬QuadraticRigidity.BoolCircuit.HasMC (fun x => QuadraticRigidity.CubicRigidity.tr7x7Fun) 4
+QuadraticRigidity.CubicRigidity.dickson_symplectic_f2_count_add (h : Nat) :
+  QuadraticRigidity.CubicRigidity.symplecticTrueCount (h + 1) + 2 ^ h = 2 ^ (2 * h + 1)
+QuadraticRigidity.CubicRigidity.dickson_symplectic_f2_count (h : Nat) :
+  QuadraticRigidity.CubicRigidity.symplecticTrueCount (h + 1) = 2 ^ (2 * h + 1) - 2 ^ h
+'QuadraticRigidity.BoolCircuit.evalGates_eq' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.BoolCircuit.mc_zero_iff_all_affine' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.BoolCircuit.mc_monotone' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.BoolCircuit.mc_affine_shift' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.BoolCircuit.mc_output_linear_map' depends on axioms: [Quot.sound]
+'QuadraticRigidity.BoolCircuit.mc_input_affine_pullback' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.BoolCircuit.mc_first_gate_hyperplane_elim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.BoolCircuit.mc_nonlinear_var_elim' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.DicksonAndQuad.quadPoly_unique' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.DicksonAndQuad.evalQuad_partialDeriv' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.DicksonAndQuad.evalQuad_secondDeriv' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.DicksonAndQuad.quad_third_deriv_zero' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.DicksonAndQuad.isRankLe2Quad_altMat_rank_le_2' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.DicksonAndQuad.dickson_normal_form_universal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuadraticRigidity.DicksonAndQuad.dickson_counterexample_pure_linear' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.DicksonAndQuad.universal_quad_product_rigidity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuadraticRigidity.DicksonAndQuad.fin_injective_surjective' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.DicksonAndQuad.f2_square_surjective_of_ker_trivial' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuadraticRigidity.DicksonAndQuad.full_dim_gates_in_span_and_quad' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuadraticRigidity.DicksonAndQuad.universal_m_gate_quadratic_rigidity_in_span' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuadraticRigidity.DicksonAndQuad.mc_gt_of_dual_blocks_rank2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.DicksonAndQuad.mc_gt_of_dual_blocks_altMat_rank2' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.mc_ge_of_linIndepModAffine' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.alt4_pfaffian_rank_ge_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.not_hasF2Factor2_of_pfaffian' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.linIndepModAffine_of_inv_submatrix' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.mc_gt_of_altMat_rigidity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.quad_polarize' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.isAffine_quad_shift' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.mc_quad_shift_invariant' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.altMat_comp_affineMap' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.hyperplaneMap_dot_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.mc_quad_hyperplane_shift_invariant' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.altMat_hyperplaneMap' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.checkCertL2_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.checkTreeL2_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.checkCertL3_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.checkTreeL3_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.mm2x2Spec_eq_evalQuad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.strassenCircuit_computes' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.mm2x2_mc_le_7' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.minors_2x3_mc_le_5' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.orbit3L3_certs_verified' depends on axioms: [propext]
+'QuadraticRigidity.MM2x2LowerBound.orbit3MinorsSlice_mc_ge_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.minors_2x3_mc_ge_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.minors_2x3_mc_eq_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.orbit0_mc_ge_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.orbit1L2_certs_verified' depends on axioms: [propext]
+'QuadraticRigidity.MM2x2LowerBound.orbit1_mc_ge_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.orbit2L2_certs_verified' depends on axioms: [propext]
+'QuadraticRigidity.MM2x2LowerBound.orbit2_L2_2_mc_ge_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.orbit2_mc_ge_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.orbit3L2_certs_verified' depends on axioms: [propext]
+'QuadraticRigidity.MM2x2LowerBound.orbit3_L2_33_mc_ge_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.orbit3_mc_ge_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.orbit4L2_certs_verified' depends on axioms: [propext]
+'QuadraticRigidity.MM2x2LowerBound.orbit4_mc_ge_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.orbit5L2_certs_verified' depends on axioms: [propext]
+'QuadraticRigidity.MM2x2LowerBound.orbit5_mc_ge_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.autFwd_autInv' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.mm2x2_autFwd_equivariant' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.orbitMap255_verified' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.mc_orbit_reduce' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.restrictMM2x2_mc_ge_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.mm2x2_mc_ge_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.mm2x2_mc_eq_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.gf4_mc_le_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.gf4_mc_ge_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.gf4_mc_eq_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.mul3_mc_le_6' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.mul3_mc_ge_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.MM2x2LowerBound.mul3_mc_eq_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.CubicWitnesses.s6_circulant_4and_exact' does not depend on any axioms
+'QuadraticRigidity.CubicWitnesses.s6_circulant_4and_not_formal_int' does not depend on any axioms
+'QuadraticRigidity.CubicWitnesses.matmul2x2_strassen_winograd_7and_exact' does not depend on any axioms
+'QuadraticRigidity.CubicWitnesses.f31_strassen_winograd_11and_exact' does not depend on any axioms
+'QuadraticRigidity.CubicWitnesses.tr6_x13_4and_exact' does not depend on any axioms
+'QuadraticRigidity.CubicWitnesses.tr6_x13_4and_formal_deg4_witness' does not depend on any axioms
+'QuadraticRigidity.CubicWitnesses.tr6_x13_no_deg2_annihilator_of_f' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.CubicWitnesses.tr6_x13_no_deg2_annihilator_of_not_f' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.CubicWitnesses.s6_circulant_depth2_4and_exact' does not depend on any axioms
+'QuadraticRigidity.CubicWitnesses.minors_2x3_bilinear_5and_exact' does not depend on any axioms
+'QuadraticRigidity.CubicWitnesses.det3_f2_bilinear_8and_exact' does not depend on any axioms
+'QuadraticRigidity.CubicRigidity.bool_leibniz_and' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.CubicRigidity.bool_leibniz_and_shift' does not depend on any axioms
+'QuadraticRigidity.CubicRigidity.quad_mul_fourth_deriv_eq_wedge4' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuadraticRigidity.CubicRigidity.dickson_wedge_kernel_rank_ge_6' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuadraticRigidity.CubicRigidity.dickson_wedge_kernel_rank_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.CubicRigidity.universal_rank6_cubic_product_collapse' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuadraticRigidity.CubicRigidity.universal_rank6_cubic_product_collapse_isQuad' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuadraticRigidity.CubicRigidity.universal_mc3_cubic_divisibility_or_quad' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuadraticRigidity.CubicRigidity.universal_mc3_cubic_divisibility' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuadraticRigidity.CubicRigidity.mc_ge_cd3_add_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.CubicRigidity.tr6_x13_mc_le_4' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.CubicRigidity.tr6_x13_cd3_ge_2' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.CubicRigidity.tr6_x13_mc_eq_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.CubicRigidity.s6_circulant_mc_le_4' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.CubicRigidity.s6_circulant_cd3_ge_2' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.CubicRigidity.s6_circulant_mc_eq_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.CubicRigidity.tr7_x7_cd3_ge_3' depends on axioms: [propext, Quot.sound]
+'QuadraticRigidity.CubicRigidity.tr7_x7_mc_ge_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticRigidity.CubicRigidity.dickson_symplectic_f2_count_add' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuadraticRigidity.CubicRigidity.dickson_symplectic_f2_count' depends on axioms: [propext, Classical.choice, Quot.sound]

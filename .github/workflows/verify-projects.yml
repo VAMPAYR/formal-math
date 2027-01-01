@@ -126,7 +126,7 @@ jobs:
         if: steps.targets.outputs.py_scripts != ''
         shell: bash
         run: |
-          python -m pip install --upgrade pip numpy sympy
+          python -m pip install --upgrade pip numpy sympy scipy
           for script in ${{ steps.targets.outputs.py_scripts }}; do
             echo "Running $script"
             dir=$(dirname "$script")
